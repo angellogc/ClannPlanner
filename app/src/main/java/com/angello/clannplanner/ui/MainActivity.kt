@@ -50,7 +50,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-// esto es lo ultimo, cargar datos de demostracion
+// Pantalla principal de la aplicación antes de entrar al perfil
 @Composable
 fun ClanAppNavigator(viewModel: ClanViewModel = viewModel()) {
     var loggedUser by remember { mutableStateOf<UserEntity?>(null) }
@@ -89,6 +89,7 @@ fun ClanAppNavigator(viewModel: ClanViewModel = viewModel()) {
     }
 }
 
+// Pantalla de inicio de sesión
 @Composable
 fun LoginScreen(onLoginSuccess: (UserEntity) -> Unit, viewModel: ClanViewModel) {
     var email by remember { mutableStateOf("") }
@@ -120,7 +121,7 @@ fun LoginScreen(onLoginSuccess: (UserEntity) -> Unit, viewModel: ClanViewModel) 
                     Text("Entrar / Registrarse")
                 }
 
-                // 👇 BOTÓN DE DATOS DE DEMOSTRACIÓN PARA LOS PROFESORES
+                // Boton de demostracion
                 Button(
                     onClick = {
                         viewModel.cargarDatosDemostracion()
@@ -128,7 +129,7 @@ fun LoginScreen(onLoginSuccess: (UserEntity) -> Unit, viewModel: ClanViewModel) 
                         // Opcional: Rellenar automáticamente los campos para entrar rápido
                         email = "ana@clann.com"
                         password = "123"
-                        name = "Profesor Ana"
+                        name = "Profesora Ana"
                     },
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)
@@ -149,13 +150,13 @@ fun LoginScreen(onLoginSuccess: (UserEntity) -> Unit, viewModel: ClanViewModel) 
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
                 ) {
-                    Text("🧹 Vaciar Base de Datos (Empezar de cero)")
+                    Text("🧹 Restablecer base de datos ")
                 }
             }
         }
     }
 }
-
+// Pantalla principal de la aplicación después de iniciar sesión
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ClanMainScreen(
@@ -329,7 +330,7 @@ fun ClanMainScreen(
                     }
                 }
 
-                // PESTAÑA 1: TAREAS Y RANKING
+                // PESTAÑA 1: TAREAS
                 1 -> {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
@@ -526,6 +527,7 @@ fun ClanMainScreen(
     }
 }
 
+// Pantalla de perfil del usuario
 @Composable
 fun ProfileScreen(
     currentUser: UserEntity,
@@ -631,6 +633,7 @@ fun ProfileScreen(
     }
 }
 
+// Pantalla principal en el muro de estados del clan
 @Composable
 fun UserCard(user: UserEntity, currentUser: UserEntity, onUpdate: (Int, String) -> Unit) {
     val isMyCard = (user.email.trim().lowercase() == currentUser.email.trim().lowercase())
@@ -640,10 +643,10 @@ fun UserCard(user: UserEntity, currentUser: UserEntity, onUpdate: (Int, String) 
     val currentLevel = levels.minByOrNull { kotlin.math.abs(it - bateriaActual) } ?: 100
 
     val (colorState, meaning) = when (currentLevel) {
-        0 -> Pair(Color.Red, "🔴 Rojo: NECESITO MI ESPACIO")
-        50 -> Pair(Color(0xFFFF8C00), "🟠 Naranja: NECESITO DESCANSAR")
-        75 -> Pair(Color(0xFFFFD700), "🟡 Amarillo: ESTOY DISPONIBLE")
-        else -> Pair(Color(0xFF4CAF50), "🟢 Verde: ESTOY A TOPE")
+        0 -> Pair(Color.Red, "🔴 NECESITO MI ESPACIO")
+        50 -> Pair(Color(0xFFFF8C00), "🟠 NECESITO DESCANSAR")
+        75 -> Pair(Color(0xFFD9C102), "🟡 ESTOY DISPONIBLE")
+        else -> Pair(Color(0xFF4CAF50), "🟢 ESTOY A TOPE")
     }
 
     val userCardColor = try {
@@ -653,7 +656,7 @@ fun UserCard(user: UserEntity, currentUser: UserEntity, onUpdate: (Int, String) 
     }
 
     val locations = listOf(
-        "🏠 En casa", "💪 En el gym", "🏫 En la escuela",
+        "🏠 En casa", "💪 En el gym", "🏫 Estudiando",
         "🚶 En la calle", "💼 Trabajando", "📍 Otra ubicación"
     )
 
@@ -705,11 +708,11 @@ fun UserCard(user: UserEntity, currentUser: UserEntity, onUpdate: (Int, String) 
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    // Usamos el icono oficial de Material Design que sí acepta el color dinámico
+                    // Material design para el color de la bateria
                     Icon(
-                        imageVector = Icons.Default.BatteryChargingFull, // O Icons.Default.BatteryFull según prefieras
+                        imageVector = Icons.Default.BatteryChargingFull,
                         contentDescription = "Nivel de batería",
-                        tint = colorState, // 👈 Aquí cambia automáticamente a rojo, naranja, amarillo o verde
+                        tint = colorState, //Aquí cambia automáticamente a rojo, naranja, amarillo o verde
                         modifier = Modifier.size(32.dp)
                     )
                     Text(
@@ -803,6 +806,7 @@ fun UserCard(user: UserEntity, currentUser: UserEntity, onUpdate: (Int, String) 
     }
 }
 
+// Pantalla de tareas
 @Composable
 fun TaskCard(task: TaskEntity, userAvatar: String, userName: String, onToggle: () -> Unit, onDelete: () -> Unit) {
     Card(
@@ -879,6 +883,7 @@ fun TaskCard(task: TaskEntity, userAvatar: String, userName: String, onToggle: (
     }
 }
 
+// Pantalla de mensajes
 @Composable
 fun MessageBubble(message: MessageEntity, senderAvatar: String, senderName: String, onDelete: () -> Unit) {
     val dateString = remember(message.timestamp) {

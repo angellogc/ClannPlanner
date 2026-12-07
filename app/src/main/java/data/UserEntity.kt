@@ -2,7 +2,7 @@ package com.angello.clannplanner.data
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
-
+// Entidad de usuario
 @Entity(tableName = "usuarios")
 data class UserEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -13,5 +13,5 @@ data class UserEntity(
     val bateria: Int = 100,
     val estadoTexto: String = "🏠 En casa",
     val colorHex: String = "#6750A4",
-    val puntos: Int = 0 // 👈 Nuevo campo para el ranking de tareas
+    val puntos: Int = 0
 )

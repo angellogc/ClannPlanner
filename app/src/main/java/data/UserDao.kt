@@ -1,13 +1,13 @@
 package com.angello.clannplanner.data
 
 import androidx.room.Dao
-import androidx.room.Delete // 👈 ¡Faltaba este import obligatorio!
+import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
-
+// Interfaz de acceso a datos para la entidad UserEntity
 @Dao
 interface UserDao {
     // Obtener todos los usuarios de forma reactiva (ideal para Jetpack Compose)

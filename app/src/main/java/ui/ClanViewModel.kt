@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-
+// ViewModel para la UI
 class ClanViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repository: ClanRepository
@@ -83,7 +83,7 @@ class ClanViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    // Marcar tarea como completada o pendiente
+
     // Marcar tarea como completada o pendiente y actualizar puntos del miembro
     fun toggleTaskCompletion(task: TaskEntity, usersList: List<UserEntity>) {
         viewModelScope.launch {
@@ -93,7 +93,8 @@ class ClanViewModel(application: Application) : AndroidViewModel(application) {
             // Si hay un usuario asignado, actualizamos sus puntos (+10 al completar, -10 al desmarcar)
             usersList.find { it.id == task.asignadoAUserId }?.let { user ->
                 val puntosActuales = user.puntos
-                val nuevosPuntos = if (nuevoEstado) puntosActuales + 10 else maxOf(0, puntosActuales - 10)
+                val nuevosPuntos =
+                    if (nuevoEstado) puntosActuales + 10 else maxOf(0, puntosActuales - 10)
                 repository.updateUser(user.copy(puntos = nuevosPuntos))
             }
         }
@@ -125,40 +126,102 @@ class ClanViewModel(application: Application) : AndroidViewModel(application) {
             repository.deleteMessage(message)
         }
     }
-    // esto es lo ultimo de cargar datos de demostracion
-    // En ClanViewModel.kt
+
+    // Funciones de demostracion
+
     fun cargarDatosDemostracion() {
         viewModelScope.launch {
             // 1. Crear usuarios de prueba si no existen
-            val user1 = UserEntity(nombre = "Profesor Ana", email = "ana@clann.com", password = "123", avatar = "👩‍🏫", puntos = 120, bateria = 100, estadoTexto = "En casa", colorHex = "#1E88E5")
-            val user2 = UserEntity(nombre = "Carlos (Alumno)", email = "carlos@clann.com", password = "123", avatar = "👦", puntos = 85, bateria = 50, estadoTexto = "Trabajando", colorHex = "#D81B60")
-            val user3 = UserEntity(nombre = "Lucía (Alumna)", email = "lucia@clann.com", password = "123", avatar = "👧", puntos = 95, bateria = 75, estadoTexto = "En la escuela", colorHex = "#43A047")
+            val user1 = UserEntity(
+                nombre = "Profesora Ana",
+                email = "ana@clann.com",
+                password = "123",
+                avatar = "👩‍🏫",
+                puntos = 0,
+                bateria = 100,
+                estadoTexto = "En casa",
+                colorHex = "#1E88E5"
+            )
+            val user2 = UserEntity(
+                nombre = "Alumno Carlos",
+                email = "carlos@clann.com",
+                password = "123",
+                avatar = "👦",
+                puntos = 0,
+                bateria = 50,
+                estadoTexto = "Trabajando",
+                colorHex = "#D81B60"
+            )
+            val user3 = UserEntity(
+                nombre = "Alumna lucia",
+                email = "lucia@clann.com",
+                password = "123",
+                avatar = "👧",
+                puntos = 0,
+                bateria = 75,
+                estadoTexto = "En la escuela",
+                colorHex = "#43A047"
+            )
 
-            // Insértalos en tu repositorio (según cómo gestiones tus inserciones)
+
             repository.insertUser(user1)
             repository.insertUser(user2)
             repository.insertUser(user3)
 
+
             // 2. Añadir tareas de ejemplo asociadas
-            repository.insertTask(TaskEntity(titulo = "Preparar examen final de DAM", completada = false, asignadoAUserId = 1))
-            repository.insertTask(TaskEntity(titulo = "Revisar documentación de la App", completada = true, asignadoAUserId = 2))
+            repository.insertTask(
+                TaskEntity(
+                    titulo = "Preparar examen final",
+                    completada = false,
+                    asignadoAUserId = 1
+                )
+            )
+            repository.insertTask(
+                TaskEntity(
+                    titulo = "Revisar informe de marketing",
+                    completada = true,
+                    asignadoAUserId = 2
+                )
+            )
+
 
             // 3. Añadir mensajes de ejemplo al chat
-            repository.insertMessage(MessageEntity(remitenteId = 1, texto = "¡Bienvenidos al panel de evaluación de ClanPlanner!", timestamp = System.currentTimeMillis()))
+            repository.insertMessage(
+                MessageEntity(
+                    remitenteId = 1,
+                    texto = "¡Bienvenidos al panel de evaluación de ClanPlanner!",
+                    timestamp = System.currentTimeMillis()
+                )
+            )
         }
     }
-    // arriba es lo ultimo de cargar datos de demostracion
 
-    fun registerOrLoginUser(email: String, pass: String, name: String, onResult: (UserEntity) -> Unit) {
+
+
+    fun registerOrLoginUser(
+        email: String,
+        pass: String,
+        name: String,
+        onResult: (UserEntity) -> Unit
+    ) {
         viewModelScope.launch {
+            val cleanEmail = email.trim()
+            val cleanName = name.trim()
+
             val currentUsers = repository.allUsers.firstOrNull() ?: emptyList()
-            var user = currentUsers.find { it.email.equals(email, ignoreCase = true) }
+
+            // Solo entra en un perfil existente si coinciden nombre, correo y contraseña
+            var user = currentUsers.find {
+                it.email.equals(cleanEmail, ignoreCase = true) &&
+                        it.nombre.equals(cleanName, ignoreCase = true) &&
+                        it.password == pass
+            }
 
             if (user == null) {
-                // Creamos el usuario nuevo
                 val newUser = UserEntity(
-                    nombre = name,
-                    email = email,
+                    nombre = cleanName,
+                    email = cleanEmail,
                     password = pass,
                     estadoTexto = "🏠 En casa",
                     bateria = 100,
@@ -167,9 +230,13 @@ class ClanViewModel(application: Application) : AndroidViewModel(application) {
                 )
                 repository.insertUser(newUser)
 
-                // Volvemos a consultar la lista para capturar el ID real que Room acaba de generar (1, 2, etc.)
+                // Recuperamos el usuario recién insertado para obtener su id real generado por Room
                 val updatedUsers = repository.allUsers.firstOrNull() ?: emptyList()
-                user = updatedUsers.find { it.email.equals(email, ignoreCase = true) } ?: newUser
+                user = updatedUsers.findLast {
+                    it.email.equals(cleanEmail, ignoreCase = true) &&
+                            it.nombre.equals(cleanName, ignoreCase = true) &&
+                            it.password == pass
+                } ?: newUser
             }
 
             onResult(user)

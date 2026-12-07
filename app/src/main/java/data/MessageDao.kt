@@ -7,6 +7,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import kotlinx.coroutines.flow.Flow
 
+// Interfaz de acceso a datos para la entidad MessageEntity
 @Dao
 interface MessageDao {
 

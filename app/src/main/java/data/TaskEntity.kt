@@ -3,6 +3,7 @@ package com.angello.clannplanner.data
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
+// Entidad de tarea
 @Entity(tableName = "tasks")
 data class TaskEntity(
     @PrimaryKey(autoGenerate = true)

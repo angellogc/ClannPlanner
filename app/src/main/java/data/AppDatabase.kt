@@ -9,6 +9,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
+// Clase de base de datos Room
 @Database(entities = [UserEntity::class, TaskEntity::class, MessageEntity::class], version = 1, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
 
@@ -28,7 +29,7 @@ abstract class AppDatabase : RoomDatabase() {
                     "clan_planner_database"
                 )
                     .addCallback(DatabaseCallback())
-                    .fallbackToDestructiveMigration() // 👈 Asegúrate de tener esta línea
+                    .fallbackToDestructiveMigration()
                     .build()
                 INSTANCE = instance
                 instance
@@ -47,12 +48,12 @@ abstract class AppDatabase : RoomDatabase() {
 
             override fun onOpen(db: SupportSQLiteDatabase) {
                 super.onOpen(db)
-                // Base de datos limpia de inicio para registro manual
+
             }
         }
 
         private fun populateDatabase(userDao: UserDao, taskDao: TaskDao) {
-            // Dejamos la base de datos limpia para que cada familiar se registre manualmente
+
         }
     }
 }

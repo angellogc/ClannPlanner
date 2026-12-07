@@ -8,6 +8,7 @@ import androidx.room.Query
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 
+// Interfaz de acceso a datos para la entidad TaskEntity
 @Dao
 interface TaskDao {
 

@@ -2,6 +2,7 @@ package com.angello.clannplanner.data
 
 import kotlinx.coroutines.flow.Flow
 
+// Repositorio para interactuar con la base de datos
 class ClanRepository(
     private val userDao: UserDao,
     private val taskDao: TaskDao,
@@ -11,7 +12,7 @@ class ClanRepository(
     val allUsers: Flow<List<UserEntity>> = userDao.getAllUsers()
     val allTasks: Flow<List<TaskEntity>> = taskDao.getAllTasks()
     val allMessages: Flow<List<MessageEntity>> = messageDao.getAllMessages()
-    // funcion eliminar datos
+    // Funcion eliminar datos
     suspend fun clearDatabase() {
         userDao.deleteAllUsers()
         taskDao.deleteAllTasks()
@@ -39,7 +40,7 @@ class ClanRepository(
         taskDao.deleteTask(task)
     }
 
-    // Operaciones de mensajes (Chat)
+    // Operaciones de mensajes (chat)
     suspend fun insertMessage(message: MessageEntity) {
         messageDao.insertMessage(message)
     }
